@@ -10,9 +10,7 @@ app.use(express.json());
 
 // Подключение Swagger UI
 try {
-  const spec = yaml.load(
-    fs.readFileSync(path.join(__dirname, '../docs/openapi.yaml'), 'utf8')
-  );
+  const spec = yaml.load(fs.readFileSync(path.join(__dirname, '../docs/openapi.yaml'), 'utf8'));
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
 } catch (e) {
   console.error('Ошибка загрузки OpenAPI:', e.message);
