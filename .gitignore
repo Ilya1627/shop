@@ -7,3 +7,5 @@ __pycache__/
 dist/
 *.log
 docs/jsdoc/
+before/
+after/

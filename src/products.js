@@ -8,7 +8,7 @@ const pool = require('./db');
 async function getProducts() {
   const [rows] = await pool.query(
     'SELECT p.id, p.name, p.price, c.name AS category ' +
-    'FROM products p JOIN categories c ON c.id = p.category_id'
+      'FROM products p JOIN categories c ON c.id = p.category_id',
   );
   return rows;
 }
@@ -20,9 +20,7 @@ async function getProducts() {
  *   Товар или undefined, если он не найден.
  */
 async function getProductById(id) {
-  const [rows] = await pool.query(
-    'SELECT id, name, price FROM products WHERE id = ?', [id]
-  );
+  const [rows] = await pool.query('SELECT id, name, price FROM products WHERE id = ?', [id]);
   return rows[0];
 }
 
