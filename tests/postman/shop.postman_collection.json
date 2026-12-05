@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "Service Center API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 · GET /health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('body equals status ok', function () {",
+              "  pm.expect(pm.response.json()).to.eql({ status: 'ok' });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "02 · GET /requests",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const requests = pm.response.json();",
+              "pm.test('non-empty array', function () {",
+              "  pm.expect(requests).to.be.an('array').that.is.not.empty;",
+              "});",
+              "pm.test('request has expected fields', function () {",
+              "  pm.expect(requests[0]).to.have.all.keys('id', 'description', 'status', 'client', 'master');",
+              "});",
+              "if (requests.length > 0) {",
+              "  pm.environment.set('requestId', requests[0].id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/requests"
+      }
+    },
+    {
+      "name": "03 · GET /requests/:id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const requestData = pm.response.json();",
+              "pm.test('id matches saved variable', function () {",
+              "  pm.expect(String(requestData.id)).to.eql(String(pm.environment.get('requestId')));",
+              "});",
+              "pm.test('price is a string (DECIMAL)', function () {",
+              "  pm.expect(requestData.price).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "04 · GET /requests/999 — 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 404', function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('error body', function () {",
+              "  pm.expect(pm.response.json()).to.eql({ error: 'Not found' });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/requests/999"
+      }
+    },
+    {
+      "name": "05 · GET /requests/abc — 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 400', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test('error body', function () {",
+              "  pm.expect(pm.response.json()).to.eql({ error: 'Invalid id' });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/requests/abc"
+      }
+    }
+  ]
+}
