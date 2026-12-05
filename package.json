@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:api": "newman run tests/postman/shop.postman_collection.json -e tests/postman/local.postman_environment.json --reporters cli,json --reporter-json-export reports/newman.json"
   },
   "keywords": [],
   "author": "",
@@ -31,6 +32,8 @@
     "globals": "^17.15.0",
     "jest": "^30.5.2",
     "jsdoc": "^4.0.3",
-    "prettier": "^3.10.2"
+    "newman": "^6.2.3",
+    "prettier": "^3.10.2",
+    "supertest": "^7.3.2"
   }
 }
