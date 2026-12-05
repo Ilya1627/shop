@@ -7,3 +7,9 @@ __pycache__/
 dist/
 *.log
 docs/jsdoc/
+before/
+after/
+coverage/
+htmlcov/
+.pytest_cache/
+__pycache__/

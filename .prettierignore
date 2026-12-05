@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+before/
+after/
+package-lock.json
+docs/
+*.md

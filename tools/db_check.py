@@ -4,6 +4,7 @@ import os
 import pymysql
 from dotenv import load_dotenv
 
+
 def count_products() -> int:
     """Возвращает количество товаров в таблице products.
 
@@ -30,6 +31,7 @@ def count_products() -> int:
             return cur.fetchone()[0]
     finally:
         conn.close()
+
 
 if __name__ == "__main__":
     print("Products:", count_products())
