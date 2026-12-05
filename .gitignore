@@ -9,3 +9,7 @@ dist/
 docs/jsdoc/
 before/
 after/
+coverage/
+htmlcov/
+.pytest_cache/
+__pycache__/
