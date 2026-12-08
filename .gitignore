@@ -13,3 +13,10 @@ coverage/
 htmlcov/
 .pytest_cache/
 __pycache__/
+profiles/
+web/node_modules/
+web/dist/
+dist/
+build/
+*.whl
+*.egg-info/
