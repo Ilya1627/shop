@@ -4,7 +4,13 @@ const path = require('path');
 const yaml = require('js-yaml');
 const swaggerUi = require('swagger-ui-express');
 
-const { getRequests, getRequestById, searchProductsSlow, searchProducts } = require('./products');
+const {
+  getRequests,
+  getRequestById,
+  getProducts,
+  searchProductsSlow,
+  searchProducts,
+} = require('./products');
 const { version } = require('../package.json');
 
 const app = express();
@@ -20,10 +26,7 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-app.get('/', (req, res) => {
-  res.json({ message: 'Service Center API' });
-});
-
+// API-маршруты
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
 });
@@ -32,7 +35,15 @@ app.get('/version', (req, res) => {
   res.json({ version });
 });
 
-// Медленный поиск (N+1) — для бенчмарка "до"
+// Получение всех товаров (для фронтенда)
+app.get('/products', async (req, res) => {
+  try {
+    res.json(await getProducts());
+  } catch (err) {
+    return sendDbError(res, err);
+  }
+});
+
 app.get('/products/search/slow', async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (q.length < 2) {
@@ -45,7 +56,6 @@ app.get('/products/search/slow', async (req, res) => {
   }
 });
 
-// Быстрый поиск (JOIN) — после оптимизации
 app.get('/products/search', async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (q.length < 2) {
@@ -84,9 +94,29 @@ app.get('/requests/:id', async (req, res) => {
   }
 });
 
+// Swagger UI
 const spec = yaml.load(
   fs.readFileSync(path.join(__dirname, '../docs/openapi.yaml'), 'utf8')
 );
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
+
+// Раздача статики (собранный фронтенд)
+const webDist = path.join(__dirname, '..', 'web', 'dist');
+app.use(express.static(webDist));
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET') {
+    return next();
+  }
+  const apiPrefixes = ['/products', '/requests', '/health', '/version', '/docs'];
+  if (apiPrefixes.some((prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`))) {
+    return next();
+  }
+  const indexFile = path.join(webDist, 'index.html');
+  if (!fs.existsSync(indexFile)) {
+    return res.status(404).json({ error: 'Frontend is not built' });
+  }
+  res.sendFile(indexFile);
+});
 
 module.exports = app;
